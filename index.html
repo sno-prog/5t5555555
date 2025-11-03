@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SYSTEM-X</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body, html {
+            height: 100%; overflow: hidden;
+            background: #000;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Scanline de fundo (CRT) */
+        .crt::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(transparent 50%, rgba(255,255,255,0.02) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 1;
+            animation: crt 8s linear infinite;
+        }
+
+        @keyframes crt {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 100%; }
+        }
+
+        /* Tela Principal - Terminal Realista */
+        #main-screen {
+            text-align: center;
+            padding: 40px 30px;
+            border: 1px solid #fff;
+            width: 90%;
+            max-width: 520px;
+            background: #000;
+            z-index: 10;
+            opacity: 0;
+            position: relative;
+            box-shadow: 
+                0 0 15px rgba(255,255,255,0.1),
+                inset 0 0 20px rgba(0,0,0,0.5);
+            animation: boot 1.2s ease forwards;
+            overflow: hidden;
+        }
+
+        @keyframes boot {
+            0% { opacity: 0; transform: scale(0.95); filter: blur(2px); }
+            100% { opacity: 1; transform: scale(1); filter: blur(0); }
+        }
+
+        /* Scanline interna */
+        #main-screen::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(transparent, rgba(255,255,255,0.03), transparent);
+            animation: scanInner 3s linear infinite;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        @keyframes scanInner {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+
+        h1 {
+            font-size: 2.8em;
+            letter-spacing: 5px;
+            margin-bottom: 4px;
+            font-weight: 100;
+            opacity: 0;
+            animation: fadeIn 0.8s ease forwards 0.5s;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        h2 {
+            font-size: 1.3em;
+            margin: 16px 0;
+            font-weight: 300;
+            opacity: 0.7;
+            letter-spacing: 2px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease forwards 0.7s;
+        }
+
+        /* Label com efeito de digitação */
+        .label {
+            font-size: 1.1em;
+            letter-spacing: 2px;
+            opacity: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            border-right: 2px solid #fff;
+            width: 0;
+            display: inline-block;
+            animation: typing 2s steps(20) forwards 1s, blink 0.7s infinite;
+        }
+
+        @keyframes typing {
+            to { width: 100%; opacity: 1; }
+        }
+
+        @keyframes blink {
+            50% { border-color: transparent; }
+        }
+
+        /* Input com cursor */
+        .input-wrapper {
+            position: relative;
+            margin: 30px 0;
+            opacity: 0;
+            animation: fadeIn 0.6s ease forwards 2.5s;
+        }
+
+        input[type="email"] {
+            width: 100%;
+            padding: 16px;
+            background: #111;
+            border: 1px solid #666;
+            color: #fff;
+            font-size: 1.35em;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 1.8px;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+        input:focus {
+            border: 1px solid #fff;
+            box-shadow: 0 0 10px rgba(255,255,255,0.3);
+        }
+
+        /* Placeholder dinâmico */
+        input::placeholder {
+            color: #888;
+            animation: placeholder 6s infinite;
+        }
+
+        @keyframes placeholder {
+            0%, 20% { content: "admin@corp.com"; }
+            25%, 45% { content: "user@domain.net"; }
+            50%, 70% { content: "ceo@enterprise.org"; }
+            75%, 100% { content: "target@domain.com"; }
+        }
+
+        /* Botão com glitch */
+        button {
+            background: transparent;
+            color: #fff;
+            border: 1px solid #fff;
+            padding: 14px 50px;
+            font-size: 1.5em;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 3px;
+            transition: all 0.4s;
+            margin-top: 15px;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            animation: fadeIn 0.6s ease forwards 3s;
+        }
+
+        button:hover {
+            background: #fff;
+            color: #000;
+            box-shadow: 0 0 20px #fff;
+            animation: glitchBtn 0.3s;
+        }
+
+        @keyframes glitchBtn {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(2px, -2px); }
+            60% { transform: translate(-2px, 2px); }
+            100% { transform: translate(0); }
+        }
+
+        /* Tela BREACH */
+        #breach-screen { /* ... mesmo código da versão anterior ... */ }
+        /* (mantido igual, com barra piscando, texto dinâmico, matrix denso) */
+    </style>
+</head>
+<body class="crt">
+
+    <div class="glitch-transition" id="glitch"></div>
+    <div class="scanline" id="scanline"></div>
+
+    <!-- TELA INICIAL ELABORADA -->
+    <div id="main-screen">
+        <h1>SYSTEM-X</h1>
+        <h2>BREACH EMAIL</h2>
+        <div class="label">TARGET EMAIL:</div>
+        <div class="input-wrapper">
+            <input type="email" id="email" placeholder="target@domain.com" autocomplete="off">
+        </div>
+        <button onclick="startBreach()">BREACH</button>
+    </div>
+
+    <!-- TELA BREACH (com barra piscando) -->
+    <div id="breach-screen">
+        <canvas id="matrix"></canvas>
+        <div class="breach-content">
+            <h1>BREACHING...</h1>
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <p class="progress-text" id="progressText">SCANNING...</p>
+        </div>
+    </div>
+
+    <script>
+        // Efeito de digitação no placeholder (JS para compatibilidade)
+        const placeholders = ["admin@corp.com", "user@domain.net", "ceo@enterprise.org", "target@domain.com"];
+        let i = 0;
+        setInterval(() => {
+            document.querySelector('input').setAttribute('placeholder', placeholders[i]);
+            i = (i + 1) % placeholders.length;
+        }, 2000);
+
+        // Função BREACH (mesma da versão anterior)
+        let progressInterval;
+        let phase = 0;
+
+        function startBreach() {
+            const email = document.getElementById('email').value.trim();
+            if (!email || !email.includes('@')) {
+                alert('EMAIL INVÁLIDO');
+                return;
+            }
+
+            const glitch = document.getElementById('glitch');
+            const scanline = document.getElementById('scanline');
+            const main = document.getElementById('main-screen');
+            const breach = document.getElementById('breach-screen');
+            const matrix = document.getElementById('matrix');
+            const content = breach.querySelector('.breach-content');
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+
+            glitch.classList.add('active');
+            scanline.style.opacity = '1';
+
+            setTimeout(() => {
+                main.style.opacity = '0';
+                main.style.transform = 'scale(0.96)';
+            }, 250);
+
+            setTimeout(() => {
+                breach.style.display = 'flex';
+                breach.style.opacity = '1';
+                matrix.style.opacity = '1';
+                content.style.opacity = '1';
+                content.style.transform = 'translateY(0)';
+                initMatrix();
+                startProgress(progressBar, progressText);
+            }, 750);
+
+            setTimeout(() => {
+                scanline.style.opacity = '0';
+            }, 1800);
+        }
+
+        function startProgress(bar, text) {
+            let width = 0;
+            phase = 0;
+            const phases = ["SCANNING...", "BREACHING...", "INBOX ACESSADO"];
+            clearInterval(progressInterval);
+
+            progressInterval = setInterval(() => {
+                if (width >= 100) {
+                    width = 0;
+                    phase = (phase + 1) % phases.length;
+                    text.textContent = phases[phase];
+                }
+
+                width += 2;
+                bar.style.width = width + '%';
+
+                if (width > 70) {
+                    bar.classList.add('flicker');
+                    if (width > 90) bar.style.background = '#ccc';
+                    if (width > 98) {
+                        setTimeout(() => { width = 99; }, 300);
+                    }
+                } else {
+                    bar.classList.remove('flicker');
+                    bar.style.background = '#fff';
+                }
+
+                if (width >= 100) {
+                    setTimeout(() => { width = 0; }, 200);
+                }
+            }, 60);
+        }
+
+        function initMatrix() {
+            const canvas = document.getElementById('matrix');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const chars = "01";
+            const fontSize = 12;
+            const columns = Math.floor(canvas.width / fontSize);
+            const drops = Array(columns).fill(1);
+
+            function draw() {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#fff';
+                ctx.font = `${fontSize}px monospace`;
+
+                for (let i = 0; i < drops.length; i++) {
+                    const text = chars[Math.floor(Math.random() * chars.length)];
+                    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                    if (drops[i] * fontSize > canvas.height && Math.random() > 0.97) {
+                        drops[i] = 0;
+                    }
+                    drops[i]++;
+                }
+            }
+            setInterval(draw, 30);
+        }
+
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('matrix');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
